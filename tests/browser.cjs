@@ -52,6 +52,12 @@ async function main() {
 
     await page.getByRole('link',{name:/Enter the Imperium/}).click();
     await page.getByRole('heading',{name:'The Imperium',exact:true}).waitFor();
+    await page.getByRole('link',{name:/Read Dune in 90 Seconds/}).click();
+    await page.getByRole('heading',{name:'Dune in 90 Seconds',exact:true}).waitFor();
+    await page.getByText(/chart safe routes between stars/).waitFor();
+    await noOverflow(page);
+    await page.locator('.chapter-end').getByRole('link',{name:/The Imperium/}).click();
+    await page.getByRole('heading',{level:1,name:'The Imperium',exact:true}).waitFor();
     assert.equal(await page.locator('.map-node').count(),14);
     await page.locator('[data-action=node][data-value=guild]').click();
     await page.getByRole('button',{name:/The route runs through spice/}).click();
@@ -100,11 +106,14 @@ async function main() {
     assert.equal(await page.locator('.profile-tabs button').count(),10);
     await page.getByRole('button',{name:'Chani',exact:true}).click();
     await page.getByText(/novel keeps Chani beside Paul/).waitFor();
+    await page.getByText(/Irulan secretly gives Chani contraceptives/).waitFor();
     await selectLevel(page,2);
     assert.equal(await page.getByText(/novel keeps Chani beside Paul/).count(),0);
-    await page.getByText(/Villeneuve makes her refusal/).waitFor();
+    assert.equal(await page.getByText(/Irulan secretly gives Chani contraceptives/).count(),0);
+    await page.getByText(/refuses to bow and walks out/).waitFor();
     await selectLevel(page,0);
-    assert.equal(await page.getByText(/Villeneuve makes her refusal/).count(),0);
+    assert.equal(await page.getByText(/refuses to bow and walks out/).count(),0);
+    await page.getByText(/Chani’s practical judgment/).waitFor();
 
     await page.getByRole('link',{name:'Philosophers Fighting',exact:true}).click();
     await page.locator('.debate-entry').first().click();
@@ -119,6 +128,10 @@ async function main() {
       for (let round=1; round<=3; round++) {
         await page.locator('.round-content').getByText(`Round ${round} · Reconstructed arguments`).waitFor();
         assert.equal(await page.locator('.arguments section').count(),2);
+        const vote = page.locator(`[data-action=round-choice][data-value=${['a','b','both'][round-1]}]`);
+        await vote.click();
+        assert.equal(await vote.getAttribute('aria-pressed'),'true');
+        assert.equal(await page.locator('.round-history li').count(),round+1);
         if (index === 0 && round === 2 && capture) {
           await page.evaluate(() => window.scrollTo(0,0));
           await screenshot(page,'debate',true);
@@ -126,6 +139,10 @@ async function main() {
         if (index === 1 && round === 2) {
           await page.reload();
           await page.locator('.round-content').getByText('Round 2 · Reconstructed arguments').waitFor();
+          assert.equal(await vote.getAttribute('aria-pressed'),'true');
+          await page.getByRole('button',{name:'Round 1',exact:true}).click();
+          assert.equal(await page.locator('[data-action=round-choice][data-value=a]').getAttribute('aria-pressed'),'true');
+          await page.getByRole('button',{name:'Round 2',exact:true}).click();
         }
         await page.locator('[data-action=next]').click();
       }
@@ -135,6 +152,8 @@ async function main() {
     }
     await chapter(page,'report','Your Political Philosophy');
     await page.getByRole('heading',{name:'Tensions across your choices'}).waitFor();
+    assert.equal(await page.locator('.report-list .round-history li').count(),15);
+    assert.equal(await page.locator('.report-closing').innerText(),'You were looking for a hero.\nWho taught you to look for one?');
     await screenshot(page,'report',true);
     const [download] = await Promise.all([
       page.waitForEvent('download'),
@@ -148,7 +167,17 @@ async function main() {
     page.once('dialog', dialog => dialog.accept());
     await page.getByRole('button',{name:'Reset saved progress'}).click();
     assert.equal(await page.getByText('Awaiting judgment').count(),5);
+    assert.equal(await page.locator('.report-closing').count(),0);
     assert.equal(await page.locator('.follow').getAttribute('aria-pressed'),'false');
+    await page.evaluate(ids => {
+      const answers = Object.fromEntries(ids.map(id => [id, { initial:'a', round:3, final:'b' }]));
+      localStorage.setItem('architecture-of-power-v1', JSON.stringify({level:0,follow:false,answers}));
+    }, cases);
+    await page.reload();
+    await page.locator('.report-closing').waitFor();
+    assert.equal(await page.locator('.report-list strong').count(),5);
+    assert.equal(await page.locator('.report-list .round-history li').count(),0);
+    await page.getByRole('button',{name:'Download report as PNG'}).waitFor();
     await chapter(page,'sources','Sources & Method');
     assert.equal(await page.locator('.source-grid li').count(),14);
 
@@ -165,6 +194,9 @@ async function main() {
     await chapter(mobile,'debate/charisma','Charismatic leadership vs human autonomy');
     await mobile.locator('[data-action=initial][data-value=b]').tap();
     await mobile.getByText('Round 1 · Reconstructed arguments').waitFor();
+    const mobileVote = mobile.locator('[data-action=round-choice][data-value=both]');
+    await mobileVote.tap();
+    assert.equal(await mobileVote.getAttribute('aria-pressed'),'true');
     await noOverflow(mobile);
     await screenshot(mobile,'mobile-debate');
 
@@ -182,7 +214,7 @@ async function main() {
       assert.deepEqual(pngSize(await result.body()),[1200,630]);
     }
     assert.deepEqual(errors,[]);
-    console.log('Passed Chromium checks for all five debates and four spoiler levels, map, genealogy, comparison, profiles, history, persistence, reset, PNG, badge sharing and mobile touch.');
+    console.log('Passed Chromium checks for the primer, Chani spoiler gates, all five debates and round choices, legacy saves, report closing and PNG, map, genealogy, history, reset, badge sharing and mobile touch.');
   } finally { await browser.close(); }
 }
 

@@ -2,7 +2,7 @@
 
 [Open the atlas](https://olgaiv39.github.io/advent-of-slop-12-philosophers-fighting/) · [Advent of AI Slop, Day 12](https://advent-of-slop.quesma.com/day/12/)
 
-An illustrated editorial experience about the politics of Frank Herbert’s *Dune*. Start with the map of the Imperium, follow the Bene Gesserit, or enter five three-round philosophical confrontations. Four spoiler levels govern the chapters, family tree and comparison of political power. Complete the debates to download a PNG of your own judgments.
+An illustrated editorial experience about the politics of Frank Herbert’s *Dune*. Start with [Dune in 90 Seconds](https://olgaiv39.github.io/advent-of-slop-12-philosophers-fighting/#/primer), follow the Bene Gesserit through the map of the Imperium, or enter five three-round philosophical confrontations. Four spoiler levels govern the chapters, family tree and comparison of political power. Track your position through each round and complete all five debates to download a PNG of your judgments.
 
 ## Sources and artwork
 

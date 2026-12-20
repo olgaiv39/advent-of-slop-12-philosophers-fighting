@@ -3,8 +3,10 @@ import { debates, type Debate } from './debates';
 import { comparison, files, levels, nodes, people, relations, shortLevels, sources, type Fact, type Level } from './world';
 
 type Side = 'a' | 'b' | 'both';
-type Answer = { initial: 'a' | 'b'; round: number; final?: Side };
+type Answer = { initial: 'a' | 'b'; round: number; final?: Side; roundChoices?: Partial<Record<number, Side>> };
 type Progress = { level: Level; follow: boolean; answers: Record<string, Answer> };
+const sides = ['a', 'b', 'both'] as const;
+const isSide = (value: unknown): value is Side => value === 'a' || value === 'b' || value === 'both';
 const key = 'architecture-of-power-v1';
 const empty = (): Progress => ({ level: 0, follow: false, answers: {} });
 function readProgress(): Progress {
@@ -18,7 +20,12 @@ function readProgress(): Progress {
       const row = saved.answers?.[id];
       if (!row || !['a','b'].includes(row.initial) || !Number.isInteger(row.round)) continue;
       const round = Math.max(0, Math.min(3, row.round));
-      result.answers[id] = { initial: row.initial, round, final: round === 3 && ['a','b','both'].includes(row.final) ? row.final : undefined };
+      const roundChoices: NonNullable<Answer['roundChoices']> = {};
+      for (let i = 0; i <= Math.min(round, 2); i++) {
+        const choice = row.roundChoices?.[i];
+        if (isSide(choice)) roundChoices[i] = choice;
+      }
+      result.answers[id] = { initial: row.initial, round, final: round === 3 && isSide(row.final) ? row.final : undefined, roundChoices };
     }
     return result;
   } catch { return empty(); }
@@ -72,6 +79,7 @@ const home = () => `<section class="hero" aria-labelledby="chapter-title"><div c
 </div><a class="hero-index overline" href="#chapters" data-action="index">Chapters <span aria-hidden="true">↓</span></a><div class="hero-caption overline">Arrakis <span></span> An imagined imperial site</div></section>
 <section class="chapter-index container" id="chapters" aria-label="Chapter index">
   ${thread('The Sisterhood’s influence appears as a second layer over the atlas. Follow the marked threads through rival houses, private loyalties and public beliefs.')}
+  <a href="#/primer"><span class="overline">Start</span><span>Dune in 90 Seconds</span> <span aria-hidden="true">↗</span></a>
   ${chapters.map(([id,title],i) => `<a href="${href(id)}"><span class="overline">${String(i+1).padStart(2,'0')}</span><span>${title}</span> <span aria-hidden="true">↗</span></a>`).join('')}
 </section>`;
 
@@ -85,6 +93,14 @@ function chapter(id: string, intro: string, content: string, title?: string, lab
     <footer class="chapter-end"><a href="#/">← Atlas cover</a>${next ? `<a href="${href(next[0])}">${next[1]} →</a>` : ''}</footer></article>`;
 }
 
+function primer() {
+  return chapter('primer', 'Imagine an empire of many worlds that depends on one substance from one desert planet.', `
+    <section class="prose-band"><h2>One planet, one supply</h2><p>Arrakis, also called Dune, is the only known source of spice, or melange. The Spacing Guild’s Navigators use it to glimpse possible futures and chart safe routes between stars. Trade across the empire relies on those routes. Even the Emperor needs the Guild to move his armies.</p></section>
+    <section class="prose-band"><h2>Who gets to rule?</h2><p>The Emperor sits above the Great Houses, noble families that govern worlds and command their own forces. Together, they can check his power. The House given Arrakis holds the right to extract spice, while the Guild controls the transport it needs to sell it. Both have leverage as long as spice keeps flowing.</p></section>
+    <section class="prose-band"><h2>Who already lives there?</h2><p>The Fremen are communities with deep roots in Arrakis. They know how to survive on its scarce water and have plans for their own world. The Bene Gesserit, a Sisterhood whose members advise rulers, works over generations through family ties, training and religious stories. Its influence reaches Arrakis through beliefs that local people interpret for themselves.</p></section>
+    <div class="references">${sourceLinks(['novel','one'])}</div>`, 'Dune in 90 Seconds', 'Introduction');
+}
+
 function imperium() {
   const mapKinds = ['All relationships', ...new Set(relations.map(edge => edge.kind))];
   const visible = relations.map((edge,index) => ({...edge,index})).filter(edge =>
@@ -93,6 +109,7 @@ function imperium() {
   const attached = visible.filter(edge => edge.from === selectedNode[0] || edge.to === selectedNode[0]);
   const selected = attached.find(edge => edge.index === relationIndex);
   return chapter('imperium','The throne commands armies. The Guild moves them. Arrakis supplies the substance that makes the whole arrangement possible.', `
+    <p class="primer-link"><a href="#/primer">New to the Imperium? Read Dune in 90 Seconds →</a></p>
     <div class="map-toolbar"><label>Relationships <select id="relation-kind">${mapKinds.map(kind => `<option${kind === relationKind ? ' selected' : ''}>${kind}</option>`).join('')}</select></label>
     <div class="map-key"><span class="dot">Public</span><span class="dot economic">Economic</span><span class="dot hidden">Sisterhood</span></div></div>
     <div class="map-layout"><section class="map" aria-label="Political relationship map">
@@ -124,7 +141,7 @@ function profiles() {
     <dl>${motives.map((text,i) => `<div><dt>${personNames[i]}</dt><dd>${text}</dd></div>`).join('')}</dl></section>
     <div class="story-notes">${facts(details)}</div>
     ${thread('Read Jessica, Mohiam and Irulan together. The same training gives each of them access to power and binds them to duties they understand differently.')}
-    <div class="references">${sourceLinks(['novel','one','two','chani'])}</div>`);
+    <div class="references">${sourceLinks(['novel','one','two','chani', ...(name === 'Chani' && state.level === 3 ? ['messiah'] : [])])}</div>`);
 }
 function emblem(mark: string) {
   const shapes: Record<string,string> = {
@@ -173,10 +190,18 @@ function arena() {
     <div class="actions"><a class="primary" href="#/report">Your report · ${completed()} / ${debates.length} complete</a></div>`);
 }
 const sideName = (item: Debate, side: Side) => side === 'both' ? 'Hold both in view' : item.positions[side === 'a' ? 0 : 1];
+const displayedRound = (answer: Answer) => Math.min(answer.round, 2, roundView < 0 ? 2 : roundView);
+function roundHistory(item: Debate, answer: Answer) {
+  return item.rounds.flatMap((_, index) => {
+    const choice = answer.roundChoices?.[index];
+    return choice ? [`<li><span>Round ${index+1}</span> ${sideName(item,choice)}</li>`] : [];
+  }).join('');
+}
+
 function debatePage(item: Debate) {
   const answer = state.answers[item.id];
   const limit = answer ? Math.min(answer.round, 2) : 0;
-  const displayed = roundView < 0 ? limit : Math.min(limit, roundView);
+  const displayed = answer ? displayedRound(answer) : 0;
   const round = item.rounds[displayed]!;
   const decide = answer?.round === 3 && !answer.final && roundView < 0;
   const result = answer?.final;
@@ -186,10 +211,17 @@ function debatePage(item: Debate) {
    ${!answer ? `<section class="decision"><h2>Where do you stand?</h2><div class="actions">${button('initial','a',item.positions[0],undefined,'primary')}${button('initial','b',item.positions[1],undefined,'primary')}</div></section>` : `
       <div class="rounds" aria-label="Argument rounds">${item.rounds.map((_,i) => i <= limit ? button('round',i,`Round ${i+1}`,!decide && displayed === i) : `<button disabled>Round ${i+1}</button>`).join('')}</div>
       ${!decide ? `<section class="round-content"><p class="overline">Round ${displayed+1} · Reconstructed arguments</p><h2 id="round-heading" tabindex="-1">${round[0]}</h2>
-      <div class="compare arguments"><section><h3>${item.positions[0]}</h3><p>${round[1]}</p></section><section><h3>${item.positions[1]}</h3><p>${round[2]}</p></section></div></section>` : ''}
+      <div class="compare arguments"><section><h3>${item.positions[0]}</h3><p>${round[1]}</p></section><section><h3>${item.positions[1]}</h3><p>${round[2]}</p></section></div>
+      <div class="round-choice" role="group" aria-labelledby="round-choice-label">
+        <p id="round-choice-label">Which position do you find more convincing right now?</p>
+        <div class="actions compact">${sides.map(side => button('round-choice',side,sideName(item,side),answer.roundChoices?.[displayed] === side)).join('')}</div>
+      </div></section>` : ''}
+      <ol class="round-history" aria-label="Your positions">
+        <li><span>Initial</span> ${sideName(item,answer.initial)}</li>${roundHistory(item,answer)}${result ? `<li><span>Final</span> ${sideName(item,result)}</li>` : ''}
+      </ol>
       ${!result && !decide ? `<div class="actions">${button('next','',displayed === 2 ? 'Reconsider your position →' : 'Next round →',undefined,'primary')}</div>` : ''}
-      ${decide ? `<section class="decision"><p class="overline">After three rounds</p><h2 id="round-heading" tabindex="-1">Where do you stand now?</h2><p>You began with “${sideName(item,answer.initial)}”.</p><div class="actions">${(['a','b','both'] as const).map(side => button('final',side,sideName(item,side),undefined,'primary')).join('')}</div></section>` : ''}
-      ${result ? `<section class="decision"><p class="overline">Judgment recorded</p><h2 id="result-heading" tabindex="-1">${sideName(item,result)}</h2><p>Initial position · ${sideName(item,answer.initial)}</p><div class="actions"><a class="primary" href="#/report">Read your report</a>${button('reconsider','','Reconsider this judgment')}</div></section>` : ''}
+      ${decide ? `<section class="decision"><p class="overline">After three rounds</p><h2 id="round-heading" tabindex="-1">Where do you stand now?</h2><div class="actions">${sides.map(side => button('final',side,sideName(item,side),undefined,'primary')).join('')}</div></section>` : ''}
+      ${result ? `<section class="decision"><p class="overline">Judgment recorded</p><h2 id="result-heading" tabindex="-1">${sideName(item,result)}</h2><div class="actions"><a class="primary" href="#/report">Read your report</a>${button('reconsider','','Reconsider this judgment')}</div></section>` : ''}
       ${result || decide ? `<div class="prose-band"><h2>Philosophical lens</h2><p>${item.lens}</p></div><div class="story-notes">${facts(item.facts)}</div>${thread(item.sisterhood)}<div class="references">${sourceLinks(item.reading)}</div>` : ''}
    `}`, item.title, 'Philosophers Fighting');
 }
@@ -218,10 +250,16 @@ function report() {
   return chapter('report', ready ? 'A reading of the judgments you made in these five dilemmas.' : 'Complete the five confrontations to bring your judgments into conversation.', `
     <ol class="report-list">${debates.map(item => {
       const answer = state.answers[item.id];
-      return `<li><a href="#/debate/${item.id}">${item.title} ↗</a><div>${answer?.final ? `<small>Initial · ${sideName(item,answer.initial)}</small><strong>${sideName(item,answer.final)}</strong>` : '<small>Awaiting judgment</small>'}</div></li>`;
+      const history = answer ? roundHistory(item,answer) : '';
+      return `<li><a href="#/debate/${item.id}">${item.title} ↗</a><div>
+        ${answer ? `<small>Initial · ${sideName(item,answer.initial)}</small>` : ''}
+        ${history ? `<ol class="round-history" aria-label="Round choices">${history}</ol>` : ''}
+        ${answer?.final ? `<strong>${sideName(item,answer.final)}</strong>` : '<small>Awaiting judgment</small>'}
+      </div></li>`;
     }).join('')}</ol>
     ${ready ? `<section class="report-reading"><h2>Tensions across your choices</h2>${findings().map(value => `<p>${value}</p>`).join('')}</section>
-      <div class="actions">${button('download','','Download report as PNG',undefined,'primary')}<a class="quiet" href="#/debates">Revisit the debates</a></div><p id="export-status" class="muted" role="status"></p>` : '<a class="primary" href="#/debates">Return to the confrontations</a>'}
+      <div class="actions">${button('download','','Download report as PNG',undefined,'primary')}<a class="quiet" href="#/debates">Revisit the debates</a></div><p id="export-status" class="muted" role="status"></p>
+      <p class="closing-question report-closing">You were looking for a hero.<br>Who taught you to look for one?</p>` : '<a class="primary" href="#/debates">Return to the confrontations</a>'}
     <div class="reset-row">${button('reset','','Reset saved progress')}</div>`);
 }
 
@@ -239,7 +277,7 @@ function render(focus?: string) {
   const path = currentPath();
   const item = path.startsWith('debate/') ? debates.find(entry => entry.id === path.slice(7)) : undefined;
   const route = path === 'chapters' ? '' : path;
-  const views: Record<string, () => string> = { '':home,imperium,sisterhood,debates:arena,victory,people:profiles,report,sources:bibliography };
+  const views: Record<string, () => string> = { '':home,primer,imperium,sisterhood,debates:arena,victory,people:profiles,report,sources:bibliography };
   const view = Object.hasOwn(views, route) ? views[route]! : home;
   const validRoute = item || view !== home ? route : '';
   app.innerHTML = header(validRoute) + (item ? debatePage(item) : view());
@@ -333,13 +371,17 @@ app.addEventListener('click', event => {
       state.answers[item.id] = { initial: value, round: 0 };
       roundView = -1; save(); render('round-heading'); return;
     case 'round': roundView = Number(value); render('round-heading'); return;
+    case 'round-choice':
+      if (!answer || !isSide(value)) return;
+      (answer.roundChoices ??= {})[displayedRound(answer)] = value;
+      save(); break;
     case 'next':
       if (!answer) return;
       if (roundView >= 0 && roundView < Math.min(answer.round, 2)) roundView++;
       else { answer.round = Math.min(3, answer.round + 1); roundView = -1; save(); }
       render('round-heading'); return;
     case 'final':
-      if (!answer || answer.round !== 3 || (value !== 'a' && value !== 'b' && value !== 'both')) return;
+      if (!answer || answer.round !== 3 || !isSide(value)) return;
       answer.final = value; roundView = -1; save(); render('result-heading'); return;
     case 'reconsider':
       if (!answer) return; delete answer.final; roundView = -1; save(); render('round-heading'); return;
