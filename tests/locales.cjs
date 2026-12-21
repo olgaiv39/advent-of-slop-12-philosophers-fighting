@@ -28,7 +28,7 @@ async function main() {
     const source = await fs.readFile(`src/${name}.ts`, 'utf8');
     const keys = new Set(catalogs[index].map(row => row[0]));
     for (const [, value] of source.matchAll(/'([^'\n]*)'/g)) {
-      if (!/^(?:https?:|[a-z][a-z-]*$|[0-9]+$)/.test(value)) assert(keys.has(value), `Missing ${name} copy: ${value}`);
+      if (!/^(?:https?:|\.\/|[a-z][a-z-]*$|[0-9]+$)/.test(value)) assert(keys.has(value), `Missing ${name} copy: ${value}`);
     }
   }
 
