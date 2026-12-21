@@ -6,7 +6,7 @@ An illustrated editorial experience about the politics of Frank Herbert’s *Dun
 
 ## Languages
 
-[English](https://olgaiv39.github.io/advent-of-slop-12-philosophers-fighting/?lang=en) · [Polski](https://olgaiv39.github.io/advent-of-slop-12-philosophers-fighting/?lang=pl) · [Русский](https://olgaiv39.github.io/advent-of-slop-12-philosophers-fighting/?lang=ru)
+[English](https://olgaiv39.github.io/advent-of-slop-12-philosophers-fighting/?lang=en) · [Polski](https://olgaiv39.github.io/advent-of-slop-12-philosophers-fighting/?lang=pl) · [Russian](https://olgaiv39.github.io/advent-of-slop-12-philosophers-fighting/?lang=ru)
 
 The header switcher saves a language independently of debate progress and spoiler preferences. A valid `?lang=` parameter takes precedence, followed by the saved choice, the browser’s supported preferences and English. Keep the existing hash to share a chapter. The static catalogs in `src/i18n/` separate world, debate and interface copy, with stable IDs for navigation and saved answers. The report and Advent sharing use the active language.
 
