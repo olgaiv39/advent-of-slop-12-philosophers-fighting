@@ -327,6 +327,7 @@ body[data-view=cover] .masthead { background: #18140f; }
 html[lang=pl] .hero h1 > span, html[lang=ru] .hero h1 > span {
   font-size: clamp(4.2rem, 11vw, 11rem);
 }
+html[lang=ru] .hero h1 > span { line-height: 1.03; }
 .map-node { overflow-wrap: anywhere; }
 .member, .gene-bond { overflow-wrap: anywhere; }
 .gene-bond { max-width: 100%; }

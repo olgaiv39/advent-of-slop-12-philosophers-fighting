@@ -3,7 +3,7 @@ export const world = [
   ["Introduction without major spoilers","Wprowadzenie bez istotnych spoilerów","Введение без существенных спойлеров"],
   ["Dune: Part One","Diuna. Część pierwsza","Дюна: Часть первая"],
   ["Dune: Part Two","Diuna. Część druga","Дюна: Часть вторая"],
-  ["Original novels, including Dune Messiah","Oryginalne powieści, w tym Mesjasz Diuny","Оригинальные романы, включая «Мессию Дюны»"],
+  ["Original novels, including Dune Messiah","Powieści, w tym „Mesjasz”","Романы, включая «Мессию»"],
   ["Introduction","Wprowadzenie","Введение"],
   ["Part One","Część pierwsza","Часть первая"],
   ["Part Two","Część druga","Часть вторая"],
