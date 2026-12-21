@@ -4,6 +4,12 @@
 
 An illustrated editorial experience about the politics of Frank Herbert’s *Dune*. Start with [Dune in 90 Seconds](https://olgaiv39.github.io/advent-of-slop-12-philosophers-fighting/#/primer), follow the Bene Gesserit through the map of the Imperium, or enter five three-round philosophical confrontations. Four spoiler levels govern the chapters, family tree and comparison of political power. Track your position through each round and complete all five debates to download a PNG of your judgments.
 
+## Languages
+
+[English](https://olgaiv39.github.io/advent-of-slop-12-philosophers-fighting/?lang=en) · [Polski](https://olgaiv39.github.io/advent-of-slop-12-philosophers-fighting/?lang=pl) · [Русский](https://olgaiv39.github.io/advent-of-slop-12-philosophers-fighting/?lang=ru)
+
+The header switcher saves a language independently of debate progress and spoiler preferences. A valid `?lang=` parameter takes precedence, followed by the saved choice, the browser’s supported preferences and English. Keep the existing hash to share a chapter. The static catalogs in `src/i18n/` separate world, debate and interface copy, with stable IDs for navigation and saved answers. The report and Advent sharing use the active language.
+
 ## Sources and artwork
 
 - Primary texts and commentary include [*Dune*](https://www.penguinrandomhouse.com/books/352036/dune-by-frank-herbert/), [*Dune Messiah*](https://www.penguinrandomhouse.com/series/AU8/dune/), and Herbert’s [“Dune Genesis”](https://vasil.ludost.net/dunegenesis.pdf).
@@ -21,7 +27,7 @@ pnpm dev
 pnpm build
 ```
 
-The Chromium regression script in `tests/browser.cjs` uses Playwright installed in a separate tooling directory. Set `NODE_PATH` to that directory’s `node_modules` and `PLAY_URL` to the URL of the running site. Set `CAPTURE=1` to save screenshots and replace the social preview from a 1200 × 630 browser viewport.
+The Chromium regression scripts in `tests/browser.cjs` and `tests/locales.cjs` use Playwright installed in a separate tooling directory. Set `NODE_PATH` to that directory’s `node_modules` and `PLAY_URL` to the URL of the running site. Set `CAPTURE=1` to save screenshots and replace the social preview from a 1200 × 630 browser viewport.
 
 ## How it was made
 
