@@ -1,4 +1,5 @@
 import './style.css';
+import { isLanguage, language, languages, localize, setLanguage, t } from './i18n';
 import { debates, type Debate } from './debates';
 import { comparison, files, levels, nodes, people, relations, shortLevels, sources, type Fact, type Level } from './world';
 
@@ -66,6 +67,8 @@ function header(path: string) {
     <div class="reading-controls">
       <label class="spoiler-select"><span>Spoilers</span><select id="spoiler-level" aria-label="Spoiler level">${levels.map((name,i) => `<option value="${i}" ${i === state.level ? 'selected' : ''}>${name}</option>`).join('')}</select></label>
       ${button('follow','', '<span aria-hidden="true" class="signal"></span><span>Follow the Bene Gesserit</span>', state.follow, 'follow')}
+      <div class="language-switch" role="group" aria-label="Language">${languages.map((locale, index) =>
+        `<button type="button" lang="${locale}" data-action="language" data-value="${locale}" aria-label="${['English', 'Polski', 'Русский'][index]}" aria-pressed="${locale === language}">${locale.toUpperCase()}</button>`).join('')}</div>
     </div></div>
     ${path ? `<nav class="chapter-nav" aria-label="Chapters">${chapters.map(([id,text]) => `<a href="${href(id)}"${active === id ? ' aria-current="page"' : ''}>${text}</a>`).join('')}</nav>` : ''}
   </header>`;
@@ -87,7 +90,7 @@ function chapter(id: string, intro: string, content: string, title?: string, lab
   const index = chapters.findIndex(([path]) => path === id);
   const next = chapters[index+1];
   return `<article class="container chapter">
-    <header class="chapter-heading"><p class="overline">${label ?? `Chapter ${String(index+1).padStart(2,'0')}`}</p>
+    <header class="chapter-heading"><p class="overline">${label ?? t('Chapter {number}', { number: String(index+1).padStart(2,'0') })}</p>
     <h1 id="chapter-title" tabindex="-1">${title ?? chapters[index]?.[1]}</h1><p class="standfirst">${intro}</p></header>
     ${content}
     <footer class="chapter-end"><a href="#/">← Atlas cover</a>${next ? `<a href="${href(next[0])}">${next[1]} →</a>` : ''}</footer></article>`;
@@ -110,7 +113,7 @@ function imperium() {
   const selected = attached.find(edge => edge.index === relationIndex);
   return chapter('imperium','The throne commands armies. The Guild moves them. Arrakis supplies the substance that makes the whole arrangement possible.', `
     <p class="primer-link"><a href="#/primer">New to the Imperium? Read Dune in 90 Seconds →</a></p>
-    <div class="map-toolbar"><label>Relationships <select id="relation-kind">${mapKinds.map(kind => `<option${kind === relationKind ? ' selected' : ''}>${kind}</option>`).join('')}</select></label>
+    <div class="map-toolbar"><label>Relationships <select id="relation-kind">${mapKinds.map(kind => `<option value="${escape(kind)}"${kind === relationKind ? ' selected' : ''}>${kind}</option>`).join('')}</select></label>
     <div class="map-key"><span class="dot">Public</span><span class="dot economic">Economic</span><span class="dot hidden">Sisterhood</span></div></div>
     <div class="map-layout"><section class="map" aria-label="Political relationship map">
       <svg viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">
@@ -166,7 +169,7 @@ function genealogy() {
 }
 function sisterhood() {
   return chapter('sisterhood','An imperial order appears to be ruled from its throne. The Sisterhood works through the people and institutions that make the throne durable.', `
-    <div class="file-grid">${files.map(file => `<section class="file"><p class="overline">Sisterhood file ${file.mark}</p><h2>${file.title}</h2>${facts(file.facts)}</section>`).join('')}</div>
+    <div class="file-grid">${files.map(file => `<section class="file"><p class="overline">${t('Sisterhood file {number}', { number: file.mark })}</p><h2>${file.title}</h2>${facts(file.facts)}</section>`).join('')}</div>
     ${state.follow ? genealogy() : `<div class="prose-band"><h2>Trace the family strategy</h2><p>Activate the Sisterhood layer to examine the difference between actual descent and an intended marriage.</p>${button('follow','','Follow the Bene Gesserit',false,'primary')}</div>`}
     ${thread('Read the failure through three separate actors: Jessica changes the timetable, Paul acquires authority, and Fremen communities interpret the prophecy in ways the Sisterhood cannot dictate.')}
     <div class="references">${sourceLinks(['novel','two','messiah'])}</div>`);
@@ -187,14 +190,14 @@ function arena() {
   return chapter('debates','Take a position, hear both sides through three rounds and decide what would change your mind.', `
     <div class="debate-list">${debates.map((item,i) => `<a class="debate-entry" href="#/debate/${item.id}"><span class="overline">${String(i+1).padStart(2,'0')}</span><div><h2>${item.title}</h2><p>${item.question}</p></div><span class="debate-status">${state.answers[item.id]?.final ? 'Revisit' : state.answers[item.id] ? 'Resume' : 'Enter'} <span aria-hidden="true">↗</span></span></a>`).join('')}</div>
     ${thread('Each confrontation includes a Sisterhood reading. Question who controls the information on which either argument depends.')}
-    <div class="actions"><a class="primary" href="#/report">Your report · ${completed()} / ${debates.length} complete</a></div>`);
+    <div class="actions"><a class="primary" href="#/report">${t('Your report · {count} / {total} complete', { count: completed(), total: debates.length })}</a></div>`);
 }
 const sideName = (item: Debate, side: Side) => side === 'both' ? 'Hold both in view' : item.positions[side === 'a' ? 0 : 1];
 const displayedRound = (answer: Answer) => Math.min(answer.round, 2, roundView < 0 ? 2 : roundView);
 function roundHistory(item: Debate, answer: Answer) {
   return item.rounds.flatMap((_, index) => {
     const choice = answer.roundChoices?.[index];
-    return choice ? [`<li><span>Round ${index+1}</span> ${sideName(item,choice)}</li>`] : [];
+    return choice ? [`<li><span>${t('Round {number}', { number: index+1 })}</span> ${sideName(item,choice)}</li>`] : [];
   }).join('');
 }
 
@@ -209,8 +212,8 @@ function debatePage(item: Debate) {
    <a class="backlink" href="#/debates">← All confrontations</a>
    <div class="dilemma"><p class="overline">Fictional dilemma</p><p>${item.dilemma}</p></div>
    ${!answer ? `<section class="decision"><h2>Where do you stand?</h2><div class="actions">${button('initial','a',item.positions[0],undefined,'primary')}${button('initial','b',item.positions[1],undefined,'primary')}</div></section>` : `
-      <div class="rounds" aria-label="Argument rounds">${item.rounds.map((_,i) => i <= limit ? button('round',i,`Round ${i+1}`,!decide && displayed === i) : `<button disabled>Round ${i+1}</button>`).join('')}</div>
-      ${!decide ? `<section class="round-content"><p class="overline">Round ${displayed+1} · Reconstructed arguments</p><h2 id="round-heading" tabindex="-1">${round[0]}</h2>
+      <div class="rounds" aria-label="Argument rounds">${item.rounds.map((_,i) => i <= limit ? button('round',i,t('Round {number}', { number: i+1 }),!decide && displayed === i) : `<button disabled>${t('Round {number}', { number: i+1 })}</button>`).join('')}</div>
+      ${!decide ? `<section class="round-content"><p class="overline">${t('Round {number} · Reconstructed arguments', { number: displayed+1 })}</p><h2 id="round-heading" tabindex="-1">${round[0]}</h2>
       <div class="compare arguments"><section><h3>${item.positions[0]}</h3><p>${round[1]}</p></section><section><h3>${item.positions[1]}</h3><p>${round[2]}</p></section></div>
       <div class="round-choice" role="group" aria-labelledby="round-choice-label">
         <p id="round-choice-label">Which position do you find more convincing right now?</p>
@@ -252,7 +255,7 @@ function report() {
       const answer = state.answers[item.id];
       const history = answer ? roundHistory(item,answer) : '';
       return `<li><a href="#/debate/${item.id}">${item.title} ↗</a><div>
-        ${answer ? `<small>Initial · ${sideName(item,answer.initial)}</small>` : ''}
+        ${answer ? `<small>${t('Initial · {choice}', { choice: t(sideName(item,answer.initial)) })}</small>` : ''}
         ${history ? `<ol class="round-history" aria-label="Round choices">${history}</ol>` : ''}
         ${answer?.final ? `<strong>${sideName(item,answer.final)}</strong>` : '<small>Awaiting judgment</small>'}
       </div></li>`;
@@ -281,6 +284,7 @@ function render(focus?: string) {
   const view = Object.hasOwn(views, route) ? views[route]! : home;
   const validRoute = item || view !== home ? route : '';
   app.innerHTML = header(validRoute) + (item ? debatePage(item) : view());
+  localize(app);
   document.body.dataset.view = validRoute ? 'chapter' : 'cover';
   document.body.dataset.follow = String(state.follow);
   if (focus) {
@@ -304,20 +308,20 @@ function downloadReport() {
   ctx.fillStyle = '#171412'; ctx.fillRect(0,0,1200,1380);
   ctx.strokeStyle = '#9b7955'; ctx.strokeRect(44,44,1112,1292);
   const draw = (str: string, x: number, y: number, size: number, color: string, font = 'Georgia') => {
-    ctx.fillStyle = color; ctx.font = `${size}px ${font}`; ctx.fillText(str,x,y);
+    ctx.fillStyle = color; ctx.font = `${size}px ${font}`; ctx.fillText(str,x,y,1012);
   };
-  draw('DUNE   /   THE ARCHITECTURE OF POWER',94,113,22,'#ddba89','monospace');
-  draw('Your Political Philosophy',94,208,74,'#fff0d6');
+  draw(t('DUNE   /   THE ARCHITECTURE OF POWER'),94,113,22,'#ddba89','monospace');
+  draw(t('Your Political Philosophy'),94,208,74,'#fff0d6');
   let y = 307;
   for (const item of debates) {
     const answer = state.answers[item.id]!;
-    draw(item.title,94,y,32,'#fff0d6');
-    draw(`${sideName(item,answer.initial)}  →  ${sideName(item,answer.final!)}`,94,y+38,25,'#d7bca0');
+    draw(t(item.title),94,y,32,'#fff0d6');
+    draw(`${t(sideName(item,answer.initial))}  →  ${t(sideName(item,answer.final!))}`,94,y+38,25,'#d7bca0');
     y += 97;
   }
-  draw('Tensions across your choices',94,y+19,40,'#fff0d6');
+  draw(t('Tensions across your choices'),94,y+19,40,'#fff0d6');
   y += 78;
-  for (const text of findings()) {
+  for (const text of findings().map(value => t(value))) {
     let row = '';
     for (const word of text.split(' ')) {
       const next = row ? row + ' ' + word : word;
@@ -330,15 +334,15 @@ function downloadReport() {
     draw(row,94,y,27,'#eddbbd');
     y += 64;
   }
-  draw('Five fictional confrontations · A record of choices made in this atlas',94,1280,22,'#ddba89','monospace');
+  draw(t('Five fictional confrontations · A record of choices made in this atlas'),94,1280,22,'#ddba89','monospace');
   canvas.toBlob(blob => {
     const status = document.getElementById('export-status');
-    if (!blob) { if (status) status.textContent = 'Could not produce the image. Please try again.'; return; }
+    if (!blob) { if (status) status.textContent = t('Could not produce the image. Please try again.'); return; }
     const url = URL.createObjectURL(blob);
     const anchor = Object.assign(document.createElement('a'), { href: url, download: 'dune-political-philosophy.png' });
     anchor.click();
     setTimeout(() => URL.revokeObjectURL(url), 30000);
-    if (status) status.textContent = 'Report image prepared.';
+    if (status) status.textContent = t('Report image prepared.');
   }, 'image/png');
 }
 
@@ -358,6 +362,12 @@ app.addEventListener('click', event => {
   const item = debates.find(entry => currentPath() === `debate/${entry.id}`);
   const answer = item ? state.answers[item.id] : undefined;
   switch (action) {
+    case 'language':
+      if (isLanguage(value)) {
+        setLanguage(value);
+        redrawControl(action, value);
+      }
+      return;
     case 'skip': event.preventDefault(); document.getElementById('chapter-title')?.focus(); return;
     case 'index': event.preventDefault(); document.getElementById('chapters')?.scrollIntoView(); document.querySelector<HTMLElement>('#chapters a')?.focus({preventScroll:true}); return;
     case 'follow': state.follow = !state.follow; relationIndex = -1; save(); break;
@@ -387,7 +397,7 @@ app.addEventListener('click', event => {
       if (!answer) return; delete answer.final; roundView = -1; save(); render('round-heading'); return;
     case 'download': downloadReport(); return;
     case 'reset':
-      if (!window.confirm('Reset your debate progress and reading preferences?')) return;
+      if (!window.confirm(t('Reset your debate progress and reading preferences?'))) return;
       state = empty(); roundView = -1; save(); render('chapter-title'); return;
     default: return;
   }
