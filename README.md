@@ -18,3 +18,7 @@ pnpm dev
 ```
 
 The atlas uses TypeScript, Vite, original SVG diagrams and Canvas for PNG export. The existing Arrakis landscape was generated with OpenAI image generation. Codex researched, wrote and implemented the atlas. Model attribution for the original edition is GPT‑6 via Codex. The original image model version and session token counts were unavailable.
+
+## Docker
+
+Run `docker compose up --build` to serve the production build locally. See the [Docker guide](docs/docker.md) for the port, development and validation commands.
