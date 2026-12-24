@@ -246,7 +246,7 @@ export const world = [
   ["Dune Messiah tests imperial authority against conspirators, dependants, and a religious bureaucracy.","„Mesjasz Diuny” sprawdza imperialną władzę w starciu ze spiskowcami, stronnikami i religijną biurokracją.","«Мессия Дюны» испытывает имперскую власть столкновением с заговорщиками, приближёнными и религиозной бюрократией."],
   ["Control of spice","Kontrola nad przyprawą","Контроль над пряностью"],
   ["Production on Arrakis supports transport and profits across the Imperium.","Wydobycie na Arrakis podtrzymuje transport i zyski w całym Imperium.","Добыча на Арракисе поддерживает перевозки и прибыли во всей Империи."],
-  ["Paul turns command of Arrakis and the threat to spice into leverage over the Guild and the throne.","Paul wykorzystuje kontrolę nad Arrakis i groźbę wobec przyprawy jako narzędzia nacisku na Gildię i tron.","Пол превращает контроль над Арракисом и угрозу пряности в рычаг давления на Гильдию и трон."],
+  ["Paul turns command of Arrakis and a threat to spice production into leverage over the throne.", "Paul wykorzystuje kontrolę nad Arrakis i groźbę przerwania produkcji przyprawy jako środek nacisku na tron.", "Пол использует контроль над Арракисом и угрозу добыче спайса как средство давления на трон."],
   ["The Guild’s dependence persists and helps explain its participation in the conspiracy.","Zależność Gildii trwa nadal i pomaga wyjaśnić jej udział w spisku.","Зависимость Гильдии сохраняется и помогает объяснить её участие в заговоре."],
   ["Military power","Siła militarna","Военная сила"],
   ["Sardaukar strength makes Corrino coercion credible.","Potęga sardaukarów nadaje wiarygodność przymusowi Korrinów.","Мощь сардаукаров делает угрозы Коррино убедительными."],

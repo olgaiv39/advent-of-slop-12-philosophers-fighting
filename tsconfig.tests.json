@@ -1,0 +1,21 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": [],
+    "rootDir": "./src",
+    "outDir": "./.atlas-test",
+    "noEmit": false
+  },
+  "include": [
+    "src/reading.ts",
+    "src/progress.ts",
+    "src/debate-progress.ts",
+    "src/debates.ts",
+    "src/report-model.ts",
+    "src/original-findings.ts",
+    "src/world.ts",
+    "src/i18n/phase-two.ts",
+    "src/prescience/**/*.ts"
+  ],
+  "exclude": ["src/prescience/views.ts"]
+}

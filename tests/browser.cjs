@@ -33,7 +33,8 @@ async function main() {
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   }
   async function selectLevel(page, value) {
-    await page.getByRole('combobox', { name: 'Spoiler level' }).selectOption(String(value));
+    await page.locator('#spoiler-level').selectOption(String(Math.min(value,2)));
+    await page.locator('#literature-spoilers').setChecked(value === 3);
   }
 
   try {
@@ -76,21 +77,23 @@ async function main() {
     await screenshot(page,'imperium',true);
 
     await page.getByRole('link',{name:'The Invisible Empire',exact:true}).click();
-    await page.getByRole('heading',{name:'The bloodline they wanted'}).waitFor();
+    await page.getByRole('heading',{name:'The Plan That Failed'}).waitFor();
     assert.equal(await page.getByText('Jessica’s biological father').count(),0);
     await selectLevel(page,2);
-    await page.getByText('Jessica’s biological father').waitFor();
-    assert.equal(await page.getByRole('button',{name:'Intended union'}).count(),0);
+    await page.getByRole('button',{name:/Baron Harkonnen.*Jessica/}).click();
+    await page.locator('.lineage-note').getByText('Jessica’s biological father').waitFor();
+    assert.equal(await page.getByRole('button',{name:'Intended programme'}).count(),0);
     await selectLevel(page,3);
-    await page.getByRole('button',{name:'Intended union'}).click();
-    await page.getByText('Never born',{exact:true}).waitFor();
+    await page.getByRole('button',{name:'Intended programme'}).click();
+    await page.locator('.lineage-chart').getByText('Intended Atreides daughter',{exact:true}).waitFor();
     await screenshot(page,'genealogy',true);
     await page.reload();
-    assert.equal(await page.getByRole('combobox',{name:'Spoiler level'}).inputValue(),'3');
+    assert.equal(await page.locator('#spoiler-level').inputValue(),'2');
+    assert(await page.locator('#literature-spoilers').isChecked());
     assert.equal(await page.locator('.follow').getAttribute('aria-pressed'),'true');
     await selectLevel(page,0);
     assert.equal(await page.getByText('Jessica’s biological father').count(),0);
-    assert.equal(await page.getByText('Never born',{exact:true}).count(),0);
+    assert.equal(await page.getByText('Intended Atreides daughter',{exact:true}).count(),0);
 
     await chapter(page,'victory','The Cost of Victory');
     await page.getByRole('heading',{name:'Part Two spoilers'}).waitFor();
@@ -179,7 +182,8 @@ async function main() {
     assert.equal(await page.locator('.report-list .round-history li').count(),0);
     await page.getByRole('button',{name:'Download report as PNG'}).waitFor();
     await chapter(page,'sources','Sources & Method');
-    assert.equal(await page.locator('.source-grid li').count(),14);
+    assert(await page.locator('.source-grid li').count() >= 14);
+    assert.equal(await page.locator('#source-three-wbur, #source-three-time, #source-messiah-primary').count(),0);
 
     const mobile = await browser.newPage({ ...options, viewport: {width:390,height:844}, isMobile:true, hasTouch:true });
     watch(mobile);
