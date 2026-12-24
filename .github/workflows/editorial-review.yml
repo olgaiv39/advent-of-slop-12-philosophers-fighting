@@ -1,0 +1,92 @@
+name: Editorial review
+on:
+  push:
+    branches: [feature/cost-of-prescience]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+        env:
+          VITE_SITE_URL: https://olgaiv39.github.io/advent-of-slop-12-philosophers-fighting
+      - name: Review the live baseline and production build in Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/atlas-review" playwright --no-audit --no-fund
+          export NODE_PATH="$RUNNER_TEMP/atlas-review/node_modules"
+          export CHROME_BIN="$(command -v google-chrome)"
+          if [ -z "$CHROME_BIN" ]; then "$RUNNER_TEMP/atlas-review/node_modules/.bin/playwright" install --with-deps chromium; fi
+          export CAPTURE_DIR="$PWD/review-output"
+          mkdir -p "$RUNNER_TEMP/site/advent-of-slop-12-philosophers-fighting" "$CAPTURE_DIR"
+          node <<'JS'
+          const { chromium } = require('playwright');
+          (async () => {
+            const browser = await chromium.launch({executablePath:process.env.CHROME_BIN || undefined,args:['--no-sandbox']});
+            const base = 'https://olgaiv39.github.io/advent-of-slop-12-philosophers-fighting/';
+            try {
+              for (const [width,height] of [[1440,900],[390,844]]) {
+                const page = await browser.newPage({viewport:{width,height},reducedMotion:'reduce'});
+                await page.goto(base+'?lang=en',{waitUntil:'networkidle'});
+                await page.locator('#chapter-title').waitFor();
+                await page.screenshot({path:process.env.CAPTURE_DIR+'/before-'+width+'.jpg',quality:76});
+                if (width===1440) {
+                  await page.goto(base+'?lang=en#/sisterhood');
+                  await page.locator('.follow').click();
+                  await page.locator('.genealogy').waitFor();
+                  await page.screenshot({path:process.env.CAPTURE_DIR+'/before-genealogy.jpg',quality:76,fullPage:true});
+                }
+                await page.close();
+              }
+              console.log('The public Phase 1 cover and genealogy rendered in Chromium.');
+            } finally {await browser.close();}
+          })().catch(error=>{console.error(error);process.exitCode=1;});
+          JS
+          cp -a dist/. "$RUNNER_TEMP/site/advent-of-slop-12-philosophers-fighting/"
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory "$RUNNER_TEMP/site" >"$RUNNER_TEMP/atlas-server.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          export PLAY_URL=http://127.0.0.1:4173/advent-of-slop-12-philosophers-fighting/
+          for i in {1..15}; do
+            curl -fsS "$PLAY_URL" >/dev/null && break
+            sleep 1
+          done
+          if test -f tests/phase2.cjs; then
+            pnpm test
+            node tests/phase2.cjs
+          else
+            node tests/browser.cjs
+            node tests/locales.cjs
+          fi
+      - name: Record reviewed commit and visual evidence
+        if: always()
+        run: |
+          for sha in $(git rev-list cbf27b7..HEAD); do
+            printf 'ATLAS_COMMIT=%s:%s\n' "$sha" "$(git cat-file commit "$sha" | base64 -w0)"
+          done
+          for image in review-output/*.jpg; do
+            test -f "$image" || continue
+            base64 -w 42000 "$image" | awk -v n="$(basename "$image")" '{printf "ATLAS_IMAGE=%s:%s:%s\n", n, NR, $0}'
+          done
+      - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
+        if: always()
+        with:
+          name: atlas-editorial-review
+          path: review-output/
+          retention-days: 30
+      - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f
+        with:
+          name: atlas-static-preview
+          path: dist/
+          retention-days: 30
