@@ -17,7 +17,7 @@ import { views as lineageViews, type LineageView } from './prescience/lineage';
 import { filmThreeProfiles } from './prescience/people';
 
 const originalIds = debates.map(item => item.id);
-const filmLevels = ['Introduction without major spoilers', 'Dune: Part One', 'Dune: Part Two', 'Dune: Part Three'];
+const filmLevels = ['Introduction', 'Dune: Part One', 'Dune: Part Two', 'Dune: Part Three'];
 let state = emptyProgress();
 try { state = readProgress(localStorage,[...originalIds,...newDebateIds]); } catch { /* Continue without storage. */ }
 const partThreeAllowed = () => canRead(state.access,partThree);
@@ -59,7 +59,7 @@ function header(path: string) {
     <div class="mast-top"><a class="wordmark" href="#/" aria-label="Dune, home"><span class="mark" aria-hidden="true">◈</span> DUNE</a>
     <div class="reading-controls">
       <div class="permission-controls" role="group" aria-label="Reading permissions">
-        <label class="spoiler-select"><span>Film spoilers</span><select id="spoiler-level">${filmLevels.map((name,i) => `<option value="${i}" ${i === state.access.film ? 'selected' : ''}>${name}</option>`).join('')}</select></label>
+        <label class="spoiler-select"><span>Film spoilers</span><select id="spoiler-level">${filmLevels.map((name,i) => `<option value="${i}"${i===0 ? ' aria-label="Introduction without major spoilers"' : ''} ${i === state.access.film ? 'selected' : ''}>${name}</option>`).join('')}</select></label>
         <label class="literature-toggle"><input type="checkbox" id="literature-spoilers"${state.access.literature ? ' checked' : ''}> Literary spoilers</label>
       </div>
       ${button('follow','', '<span aria-hidden="true" class="signal"></span><span>Follow the Bene Gesserit</span>', state.follow, 'follow')}
@@ -168,7 +168,7 @@ function genealogy() {
 }
 function lineageChapter() {
   return chapter('sisterhood','Use the same family relationships to compare the Sisterhood’s intention with the choices that interrupted it.',
-    genealogy(),'The Plan That Failed','Genealogical diagram');
+    genealogyDiagram(state.access,lineage,lineageEdge,true),'The Plan That Failed','Genealogical diagram');
 }
 function prescience() {
   return chapter('prescience','What becomes of freedom when a ruler can foresee catastrophe but no one can challenge his forecast?',

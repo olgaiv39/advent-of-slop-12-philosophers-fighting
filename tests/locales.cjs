@@ -39,8 +39,8 @@ async function main() {
     if (process.env.CAPTURE === '1') await page.screenshot({path: `qa-output/${name}.jpg`, quality: 87, fullPage});
   };
   const labelsFor = {
-    pl: {atlas:'Imperium', genealogy:'Plan, który się nie powiódł', father:'Biologiczny ojciec Jessiki', plan:'Planowana córka Atrydów', round:'Rekonstrukcje argumentów'},
-    ru: {atlas:'Империя', genealogy:'План, который сорвался', father:'Биологический отец Джессики', plan:'Предполагавшаяся дочь Атрейдесов', round:'Реконструкция аргументов'},
+    pl: {atlas:'Imperium', genealogy:'Plan, który się nie powiódł', baron:'Baron Harkonnen', father:'Biologiczny ojciec Jessiki.', plan:'Planowana córka Atrydów', round:'Rekonstrukcje argumentów'},
+    ru: {atlas:'Империя', genealogy:'План, который сорвался', baron:'Барон Харконнен', father:'Биологический отец Джессики.', plan:'Предполагавшаяся дочь Атрейдесов', round:'Реконструкция аргументов'},
   };
   try {
     for (const lang of ['en', 'pl', 'ru']) {
@@ -87,7 +87,12 @@ async function main() {
       for (const level of ['0','1','2','3']) {
         await page.locator('#spoiler-level').selectOption(String(Math.min(Number(level),2)));
         await page.locator('#literature-spoilers').setChecked(level === '3');
-        assert.equal(await page.getByText(languageLabels.father,{exact:true}).count(), Number(level) >= 2 ? 1 : 0);
+        const relation = page.locator('.lineage-edge').filter({hasText:languageLabels.baron});
+        assert.equal(await relation.count(), Number(level) >= 2 ? 1 : 0);
+        if (Number(level) >= 2) {
+          await relation.click();
+          assert.equal(await page.locator('.lineage-note').innerText(),languageLabels.father);
+        }
         assert.equal(await page.locator('.lineage-tabs [data-value=planned]').count(),level === '3' ? 1 : 0);
       }
       await page.locator('.lineage-tabs [data-value=planned]').click();

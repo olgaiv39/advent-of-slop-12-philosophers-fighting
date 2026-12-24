@@ -43,7 +43,7 @@ async function exportPNG(page,mode) {
   else assert.equal(file.suggestedFilename(),`dune-cost-of-prescience-${mode}.png`);
   if(out)await fs.writeFile(`${out}/report-${mode}.png`,bytes);
   if(out && mode==='all'){
-    const preview=await page.context().newPage();
+    const preview=await page.context().browser().newPage({viewport:{width:920,height:900}});
     await preview.setContent('<title>Report export</title><style>body{margin:0;background:#191613}img{display:block;width:min(760px,100%);margin:auto}</style>');
     await preview.evaluate(data=>{
       const img=new Image();

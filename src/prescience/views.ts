@@ -168,15 +168,15 @@ function lineageChart(view: LineageView, edges: readonly Connection[], selected:
   </figure>`;
 }
 
-export function genealogyDiagram(access: Access, requested: LineageView, edgeIndex: number) {
+export function genealogyDiagram(access: Access, requested: LineageView, edgeIndex: number, standalone = false) {
   const result = getLineage(access,requested);
   const edge = result.edges[edgeIndex];
   const planned = result.available.some(v => v.view === 'planned');
   const sourceIds = result.view === 'planned' ? ['dune-programme','novel'] :
     result.view === 'contingency' ? ['two','two-margot','two-fenring'] : ['one','two','dune-programme'];
   const relations = [...new Set(result.edges.map(e => e.kind))];
-  return `<section class="lineage editorial-lineage" aria-labelledby="lineage-heading">
-    <header class="section-top"><div><p class="overline">Genealogical diagram</p><h2 id="lineage-heading">The Plan That Failed</h2></div>
+  return `<section class="lineage editorial-lineage" aria-labelledby="${standalone ? 'chapter-title' : 'lineage-heading'}">
+    <header class="section-top">${standalone ? '' : '<div><p class="overline">Genealogical diagram</p><h2 id="lineage-heading">The Plan That Failed</h2></div>'}
       <div class="actions compact lineage-tabs" role="group" aria-label="Choose a family view">${result.available.map(view => button('lineage',view.view,tr(view.title),result.view === view.view)).join('')}</div></header>
     <p class="lineage-summary">${tr(result.summary)}</p>
     <div class="kin-styles">${relations.map(r => `<span><i class="kin-wire ${r}" aria-hidden="true"></i>${tr(kinshipLabels[r])}</span>`).join('')}</div>
