@@ -31,7 +31,7 @@ async function reading(page,film,literature) {
   await page.locator('#spoiler-level').selectOption(String(film));
   await page.locator('#literature-spoilers').setChecked(literature);
 }
-async function exportPNG(page,mode) {
+async function exportPNG(page,mode,lang='en') {
   const wait = page.waitForEvent('download');
   await page.locator('[data-action=download]').click();
   const file=await wait;
@@ -41,7 +41,7 @@ async function exportPNG(page,mode) {
   assert(bytes.readUInt32BE(20)>=1380);
   if(mode==='original') assert.equal(file.suggestedFilename(),'dune-political-philosophy.png');
   else assert.equal(file.suggestedFilename(),`dune-cost-of-prescience-${mode}.png`);
-  if(out)await fs.writeFile(`${out}/report-${mode}.png`,bytes);
+  if(out)await fs.writeFile(`${out}/report-${mode}${lang==='en'?'':'-'+lang}.png`,bytes);
   if(out && mode==='all'){
     const preview=await page.context().browser().newPage({viewport:{width:920,height:900}});
     await preview.setContent('<title>Report export</title><style>body{margin:0;background:#191613}img{display:block;width:min(760px,100%);margin:auto}</style>');
@@ -169,8 +169,8 @@ async function languageSuite(browser,lang,errors) {
   assert.equal(await page.locator('.report-list strong').count(),4);
   assert.equal(await page.locator('.report-list .round-history li').count(),12);
   await overflow(page);
+  await exportPNG(page,'new',lang);
   if(lang==='en'){
-    await exportPNG(page,'new');
     for(const id of original)await conclude(page,id,lang);
     await go(page,lang,'report');
     await page.locator('[data-action=report-scope][data-value=all]').click();
@@ -178,7 +178,15 @@ async function languageSuite(browser,lang,errors) {
     assert.equal(await page.locator('.report-list .round-history li').count(),27);
     await exportPNG(page,'all');
     await save(page,'extended-report',true);
-  }else if(lang==='pl')await save(page,'report-polish',true);
+  }else{
+    if(lang==='pl')await save(page,'report-polish',true);
+    await page.setViewportSize({width:390,height:844});
+    await go(page,lang,'prescience/monopoly');
+    await page.locator('[data-action=spice][data-value="4"]').click();
+    await overflow(page);
+    await go(page,lang,'lineage');
+    await overflow(page);
+  }
   await page.close();
 }
 async function responsive(browser,errors) {
