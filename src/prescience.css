@@ -124,7 +124,12 @@
   .scenario-switch button:nth-child(-n+3) { border-bottom:1px solid #6a5641; }
 }
 @media (max-width:620px) {
-  .permission-controls { gap:.14rem .5rem; }
+  .mast-top { grid-template-columns:minmax(0,1fr) auto; }
+  .permission-controls { display:contents; }
+  .permission-controls .spoiler-select { display:grid; grid-template-columns:auto minmax(0,1fr); }
+  .permission-controls .spoiler-select select { width:100%; min-width:0; }
+  .permission-controls .literature-toggle { grid-area:3 / 1; padding-inline:0; }
+  .mast-top .follow { grid-area:3 / 2; justify-self:end; white-space:normal; }
   .dossier-index { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .dossier-index a { gap:.3rem; font-size:.84rem; }
   .dossier-passage { grid-template-columns:minmax(0,1fr); gap:.2rem; }

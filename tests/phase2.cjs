@@ -105,7 +105,7 @@ async function migration(browser,errors) {
     assert.equal(await page.getByText('Herbert already gives the conspirators',{exact:false}).count(),film===3&&books?1:0);
     assert.equal(await page.locator('a[data-cite="three-time"]').count()>0,film===3&&books);
     await go(page,'en','lineage');
-    assert.equal(await page.locator('[data-action=lineage][data-value=planned]').count(),Number(books));
+    assert.equal(await page.locator('.lineage-tabs [data-value=planned]').count(),Number(books));
     assert.equal(await page.locator('[data-action=lineage][data-value=contingency]').count(),Number(film>=2));
     await go(page,'en','debates');
     assert.equal(await page.locator('.debate-entry').count(),film===3?9:5);
@@ -155,7 +155,7 @@ async function languageSuite(browser,lang,errors) {
   assert.equal(await page.locator('.lineage-edge.alternative').count(),2);
   if(lang==='en')await save(page,'genealogy-contingency',true);
   await page.locator('#literature-spoilers').check();
-  await page.locator('[data-action=lineage][data-value=planned]').first().click();
+  await page.locator('.lineage-tabs [data-value=planned]').click();
   assert.equal(await page.locator('.lineage-edge.intended').count(),5);
   if(lang!=='ru')await save(page,`genealogy-plan-${lang}`,true);
   await page.locator('[data-action=lineage][data-value=actual]').last().click();
@@ -218,6 +218,13 @@ async function main(){
       assert.equal(await cover.locator('.dossier-section').count(),0);
       await cover.screenshot({path:`${out}/social-preview.png`,animations:'disabled'});
       await cover.close();
+      for (const [width,height] of [[1440,900],[390,844]]) {
+        const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'});
+        await go(page,'en','');
+        await overflow(page);
+        await save(page,`after-cover-${width}`);
+        await page.close();
+      }
     }
     await migration(browser,errors);
     for(const lang of ['en','pl','ru']) await languageSuite(browser,lang,errors);

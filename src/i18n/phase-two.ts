@@ -21,6 +21,7 @@ export const phaseTwo = [
   ["Author’s note · project creator","Nota autorska · twórczyni projektu","Авторская заметка · создательница проекта"],
   ["Imperial command","Dowództwo Imperium","Имперское командование"],
   ["People living through war","Ludzie doświadczający wojny","Люди, переживающие войну"],
+  ["Choose a family view","Wybierz widok genealogii","Выберите вид генеалогии"],
   ["Source notes","Objaśnienia źródłowe","Примечания к источникам"],
   ["Outside links may contain spoilers. Mixed film and novel sources require both permissions.","Odsyłacze zewnętrzne mogą zawierać spoilery. Źródła łączące film z książką wymagają obu zgód.","Внешние ссылки могут содержать спойлеры. Для источников о фильме и книге нужны оба разрешения."],
   ["Source {id} · reading permission required","Źródło {id} · wymagana zgoda","Источник {id} · требуется разрешение"],

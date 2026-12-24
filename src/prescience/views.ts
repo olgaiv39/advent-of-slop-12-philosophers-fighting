@@ -177,7 +177,7 @@ export function genealogyDiagram(access: Access, requested: LineageView, edgeInd
   const relations = [...new Set(result.edges.map(e => e.kind))];
   return `<section class="lineage editorial-lineage" aria-labelledby="lineage-heading">
     <header class="section-top"><div><p class="overline">Genealogical diagram</p><h2 id="lineage-heading">The Plan That Failed</h2></div>
-      <div class="actions compact">${result.available.map(view => button('lineage',view.view,tr(view.title),result.view === view.view)).join('')}</div></header>
+      <div class="actions compact lineage-tabs" role="group" aria-label="Choose a family view">${result.available.map(view => button('lineage',view.view,tr(view.title),result.view === view.view)).join('')}</div></header>
     <p class="lineage-summary">${tr(result.summary)}</p>
     <div class="kin-styles">${relations.map(r => `<span><i class="kin-wire ${r}" aria-hidden="true"></i>${tr(kinshipLabels[r])}</span>`).join('')}</div>
     ${lineageChart(result.view,result.edges,edgeIndex)}

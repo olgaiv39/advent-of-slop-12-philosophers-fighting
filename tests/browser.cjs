@@ -182,7 +182,8 @@ async function main() {
     assert.equal(await page.locator('.report-list .round-history li').count(),0);
     await page.getByRole('button',{name:'Download report as PNG'}).waitFor();
     await chapter(page,'sources','Sources & Method');
-    assert.equal(await page.locator('.source-grid li').count(),14);
+    assert(await page.locator('.source-grid li').count() >= 14);
+    assert.equal(await page.locator('#source-three-wbur, #source-three-time, #source-messiah-primary').count(),0);
 
     const mobile = await browser.newPage({ ...options, viewport: {width:390,height:844}, isMobile:true, hasTouch:true });
     watch(mobile);

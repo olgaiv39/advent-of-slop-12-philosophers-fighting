@@ -88,9 +88,9 @@ async function main() {
         await page.locator('#spoiler-level').selectOption(String(Math.min(Number(level),2)));
         await page.locator('#literature-spoilers').setChecked(level === '3');
         assert.equal(await page.getByText(languageLabels.father,{exact:true}).count(), Number(level) >= 2 ? 1 : 0);
-        assert.equal(await page.locator('[data-action=lineage][data-value=planned]').count(),level === '3' ? 1 : 0);
+        assert.equal(await page.locator('.lineage-tabs [data-value=planned]').count(),level === '3' ? 1 : 0);
       }
-      await page.locator('[data-action=lineage][data-value=planned]').click();
+      await page.locator('.lineage-tabs [data-value=planned]').click();
       await page.locator('.lineage-chart').getByText(languageLabels.plan,{exact:true}).waitFor();
       await capture(page,`${lang}-genealogy`,true);
 
