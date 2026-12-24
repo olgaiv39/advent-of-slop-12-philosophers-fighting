@@ -44,7 +44,7 @@ jobs:
                 if (width===1440) {
                   await page.goto(base+'?lang=en#/sisterhood');
                   await page.locator('.follow').click();
-                  await page.locator('.genealogy').waitFor();
+                  await page.locator('.genealogy, .editorial-lineage').waitFor();
                   await page.screenshot({path:process.env.CAPTURE_DIR+'/before-genealogy.jpg',quality:76,fullPage:true});
                 }
                 await page.close();
@@ -64,7 +64,11 @@ jobs:
           done
           if test -f tests/phase2.cjs; then
             pnpm test
-            node tests/phase2.cjs
+            status=0
+            node tests/phase2.cjs || status=1
+            node tests/browser.cjs || status=1
+            node tests/locales.cjs || status=1
+            exit "$status"
           else
             node tests/browser.cjs
             node tests/locales.cjs
@@ -75,7 +79,7 @@ jobs:
           for sha in $(git rev-list cbf27b7..HEAD); do
             printf 'ATLAS_COMMIT=%s:%s\n' "$sha" "$(git cat-file commit "$sha" | base64 -w0)"
           done
-          for image in review-output/*.jpg; do
+          for image in review-output/*.jpg review-output/social-preview.png; do
             test -f "$image" || continue
             base64 -w 42000 "$image" | awk -v n="$(basename "$image")" '{printf "ATLAS_IMAGE=%s:%s:%s\n", n, NR, $0}'
           done

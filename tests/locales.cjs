@@ -39,8 +39,8 @@ async function main() {
     if (process.env.CAPTURE === '1') await page.screenshot({path: `qa-output/${name}.jpg`, quality: 87, fullPage});
   };
   const labelsFor = {
-    pl: {atlas:'Imperium', genealogy:'Linia, do której dążył zakon', father:'Biologiczny ojciec Jessiki', plan:'Nigdy się nie urodziła', round:'Rekonstrukcje argumentów'},
-    ru: {atlas:'Империя', genealogy:'Линия, к которой стремился орден', father:'Биологический отец Джессики', plan:'Не родилась', round:'Реконструкция аргументов'},
+    pl: {atlas:'Imperium', genealogy:'Plan, który się nie powiódł', father:'Biologiczny ojciec Jessiki', plan:'Planowana córka Atrydów', round:'Rekonstrukcje argumentów'},
+    ru: {atlas:'Империя', genealogy:'План, который сорвался', father:'Биологический отец Джессики', plan:'Предполагавшаяся дочь Атрейдесов', round:'Реконструкция аргументов'},
   };
   try {
     for (const lang of ['en', 'pl', 'ru']) {
@@ -85,12 +85,13 @@ async function main() {
       await go('sisterhood');
       await heading(languageLabels.genealogy, 2);
       for (const level of ['0','1','2','3']) {
-        await page.locator('#spoiler-level').selectOption(level);
+        await page.locator('#spoiler-level').selectOption(String(Math.min(Number(level),2)));
+        await page.locator('#literature-spoilers').setChecked(level === '3');
         assert.equal(await page.getByText(languageLabels.father,{exact:true}).count(), Number(level) >= 2 ? 1 : 0);
         assert.equal(await page.locator('[data-action=lineage][data-value=planned]').count(),level === '3' ? 1 : 0);
       }
       await page.locator('[data-action=lineage][data-value=planned]').click();
-      await page.getByText(languageLabels.plan,{exact:true}).waitFor();
+      await page.locator('.lineage-chart').getByText(languageLabels.plan,{exact:true}).waitFor();
       await capture(page,`${lang}-genealogy`,true);
 
       for (const id of cases) {
@@ -128,7 +129,8 @@ async function main() {
       assert.equal(new URL(page.url()).hash,'#/report');
       await heading(labels.en[2]);
       assert.equal(await page.locator('.report-list .round-history li').count(),15);
-      assert.equal(await page.locator('#spoiler-level').inputValue(),'3');
+      assert.equal(await page.locator('#spoiler-level').inputValue(),'2');
+      assert(await page.locator('#literature-spoilers').isChecked());
       await page.goto(site + '#/report');
       await heading(labels.en[2]);
       await page.locator('[data-action=language][data-value=' + lang + ']').click();

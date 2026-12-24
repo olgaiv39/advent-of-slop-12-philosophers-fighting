@@ -1,6 +1,4 @@
 export type Level = 0 | 1 | 2 | 3;
-export const levels = ['Introduction without major spoilers', 'Dune: Part One', 'Dune: Part Two', 'Original novels, including Dune Messiah'];
-export const shortLevels = ['Introduction', 'Part One', 'Part Two', 'Novels'];
 export type Fact = readonly [level: Level, label: string, text: string];
 export const sources = [
   ['novel', 'Frank Herbert · Dune (1965)', 'https://www.penguinrandomhouse.com/books/352036/dune-by-frank-herbert/', 'Primary novel. See the dinner on Arrakis, Mohiam’s discussions with Jessica, and the appendices on religion and the Bene Gesserit.'],
@@ -106,7 +104,7 @@ export const people = [
 
 export const comparison = [
   ['Imperial authority','Corrino holds the throne and balances the Great Houses.','Paul claims the same imperial office from a different coalition.','Dune Messiah tests imperial authority against conspirators, dependants, and a religious bureaucracy.'],
-  ['Control of spice','Production on Arrakis supports transport and profits across the Imperium.','Paul turns command of Arrakis and the threat to spice into leverage over the Guild and the throne.','The Guild’s dependence persists and helps explain its participation in the conspiracy.'],
+  ['Control of spice','Production on Arrakis supports transport and profits across the Imperium.','Paul turns command of Arrakis and a threat to spice production into leverage over the throne.','The Guild’s dependence persists and helps explain its participation in the conspiracy.'],
   ['Military power','Sardaukar strength makes Corrino coercion credible.','Fremen fighters become the decisive force in the seizure of power.','The expansion of force in Paul’s name exceeds a local war of liberation.'],
   ['Religious legitimacy','The court and the Great Houses rely on dynasty. Prophetic traditions circulate on Arrakis.','Messianic authority becomes a source of imperial obedience.','A priesthood can act in the name of a leader even where his private intentions diverge.'],
   ['Political marriage','Dynastic alliances convert private relationships into claims and obligations.','Paul’s marriage to Irulan carries a Corrino claim into the new regime.','Succession remains a problem that the Sisterhood seeks to influence.'],

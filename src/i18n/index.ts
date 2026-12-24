@@ -1,12 +1,14 @@
 import { world } from './world';
 import { debates } from './debates';
 import { ui } from './ui';
+import { phaseTwo } from './phase-two';
+import type { Tr } from '../prescience/sources';
 
 export const languages = ['en', 'pl', 'ru'] as const;
 type Language = typeof languages[number];
 type Row = readonly [string, string, string];
 const catalog = new Map<string, Row>();
-for (const row of [...world, ...debates, ...ui]) {
+for (const row of [...world, ...debates, ...ui, ...phaseTwo]) {
   if (!catalog.has(row[0])) catalog.set(row[0], row);
 }
 
@@ -16,7 +18,10 @@ export const isLanguage = (value: string | null): value is Language =>
 
 function initialLanguage(): Language {
   const direct = new URLSearchParams(location.search).get('lang');
-  if (isLanguage(direct)) return direct;
+  if (isLanguage(direct)) {
+    try { localStorage.setItem(preference, direct); } catch { /* Continue without storage. */ }
+    return direct;
+  }
   try {
     const saved = localStorage.getItem(preference);
     if (isLanguage(saved)) return saved;
@@ -29,6 +34,7 @@ function initialLanguage(): Language {
 }
 
 export let language = initialLanguage();
+export const tr = (value: Tr) => value[languages.indexOf(language)] ?? value[0];
 
 export function t(source: string, values?: Record<string, string | number>): string {
   const row = catalog.get(source);
@@ -39,7 +45,7 @@ export function t(source: string, values?: Record<string, string | number>): str
 function applyLanguage() {
   document.documentElement.lang = language;
   document.title = t('Dune — The Architecture of Power');
-  document.querySelector('meta[name="description"]')?.setAttribute('content', t('An interactive atlas of Dune’s politics. Follow the Bene Gesserit, trace the spice economy and test your judgment in five philosophical confrontations.'));
+  document.querySelector('meta[name="description"]')?.setAttribute('content', t('An atlas of political power and philosophical judgment across Frank Herbert’s Dune and Denis Villeneuve’s films.'));
   document.querySelector('meta[property="og:title"]')?.setAttribute('content', document.title);
 }
 
@@ -55,6 +61,7 @@ export function setLanguage(next: Language) {
 
 export function shareAddress(): string {
   const url = new URL(location.href);
+  url.search = '';
   url.searchParams.set('lang', language);
   return url.href;
 }

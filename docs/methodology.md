@@ -1,0 +1,9 @@
+# Editorial and analytical methodology
+
+**Theatrical film** identifies events described by production materials or independent reviews of the released film. **Herbert’s novels** identifies primary-text claims. **Filmmaker account** is an attributed view of creative intent. **Editorial interpretation** is the atlas’s own argument. Source links travel with the relevant passage. The creator’s note records her supplied personal response to the opening, with no claim of influence or equivalence with the historical events represented in Klimov’s film.
+
+The spice diagram uses five qualitative counterfactuals. A captured or transported organism is a necessary new input for the hypothesised attempt. A self-sustaining ecosystem, recurring harvests and transport access are additional thresholds. The Guild remains the model’s transport intermediary, and distributing access cannot settle ownership, governance or Fremen self-rule. The later graph states are possibilities with explicit assumptions.
+
+The genealogy distinguishes biological descent, dynastic marriage, reproduction proposed by the order, influence, interruption and contingency. It does not infer a future lineage from a pregnancy announcement. Historical eugenics is discussed as a critical comparison of coercion and power, while the novel’s hereditary capacities belong to fiction.
+
+Report themes group relevant confrontations and list the visitor’s final choices. Reconsideration compares the first and final choices directly. Choosing both is a distinct answer. Missing round judgments remain blank. The original five-debate reading uses its original combinations and closing reward. The two added reports record the chosen subset and the visible debate histories. These readings offer no clinical, psychometric or electoral inference.
