@@ -19,4 +19,6 @@ To run the smoke test locally, install `playwright@1.58.2` with npm in a tempora
 
 Open a pull request targeting main. Initial topic-branch pushes run the build and model checks. Full browser checks run on pull requests, manual CI, deployment builds and reruns of topic-branch CI. CI evidence is attached to the workflow run. Use the manual CI audit input when reviewing pnpm advisories.
 
+Use the **Editorial review** workflow to request the same pinned browser suite and capture artifacts for a specific ref, including main. Pull requests already run these checks through CI. The suite covers localisation, spoiler controls and saved-progress compatibility on a locally served production build.
+
 The owner merges after review. Publish runs the shared validation, uploads the tested artifact and deploys from main. The dependent verification job checks the expected release SHA and critical asset hashes after a bounded propagation period. If live verification fails after deployment succeeded, inspect the Pages URL and release marker in the verification log before retrying Publish. Checkout and validation use read-only permissions. The production URL is [Dune — The Architecture of Power](https://olgaiv39.github.io/advent-of-slop-12-philosophers-fighting/).
